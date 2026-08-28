@@ -1,0 +1,43 @@
+# Environment Variables & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Databases & Storage (Local Qdrant, SQLite, Redis data)
+*.db
+*.sqlite
+*.sqlite3
+data/
+storage_data/
+qdrant_storage/
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Distribution / Build Artifacts
+dist/
+build/
+*.egg-info/
+
+# temp local files
+tmp*
