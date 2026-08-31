@@ -13,8 +13,14 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str
     EXTRACTION_MODEL: str = "gpt-4o-mini"
 
+    # Vector store
+    QDRANT_PORT: int = 6333
+    QDRANT_HOST: str = "localhost"
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
+    VECTOR_SIZE: int = 1536
+
     # Prompts filepath
-    PROMPTS_DIR = APP_DIR / "prompts"
+    PROMPTS_DIR: Path = APP_DIR / "prompts"
 
     # Pydanticv2 config using SettingsConfigDict
     model_config = SettingsConfigDict(
