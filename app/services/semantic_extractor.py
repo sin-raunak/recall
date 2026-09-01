@@ -55,6 +55,14 @@ class SemnaticExtractor:
             raise
 
 
-def load_semnatic_extractor() -> SemnaticExtractor:
+# Private module var to hold a single shared instance
+_semantic_extractor_service: SemnaticExtractor | None = None
+
+
+def get_semnatic_extractor_service() -> SemnaticExtractor:
     """Helper factory for instantiating the service"""
-    return SemnaticExtractor()
+    global _semantic_extractor_service
+    if _semantic_extractor_service is None:
+        _semantic_extractor_service = SemnaticExtractor()
+
+    return _semantic_extractor_service

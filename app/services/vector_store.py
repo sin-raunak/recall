@@ -3,6 +3,8 @@
 # semantic memory collection
 
 
+import uuid
+from datetime import datetime, timezone
 from typing import Any
 
 from openai import OpenAI
@@ -12,11 +14,13 @@ from qdrant_client.models import (
     FieldCondition,
     Filter,
     MatchValue,
+    PointStruct,
     VectorParams,
 )
 
 from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
+from app.models.semantic import ExtractedFact
 
 COLLECTION_NAME = "semantic_memories_v00"
 logger = get_logger(__name__)
@@ -98,3 +102,45 @@ class VectorStoreService:
             }
             for r in response.points
         ]
+
+    def insert_fact(
+        self, user_id: str, fact: ExtractedFact, session_id: str | None = None
+    ) -> str:
+        """Insert fact into vector store"""
+        point_id = str(uuid.uuid4())
+        vector = self.generate_embeddings(text=fact.fact)
+        now_iso = datetime.now(timezone.utc).isoformat()
+
+        payload = {
+            "user_id": user_id,
+            "session_id": session_id or "",
+            "fact": fact.fact,
+            "subject": fact.subject,
+            "predicate": fact.predicate,
+            "object": fact.object,
+            "category": fact.category,
+            "confidence": fact.confidence,
+            "status": "active",
+            "created_at": now_iso,
+            "updated_at": now_iso,
+        }
+
+        self.qdrant_client.upsert(
+            collection_name=COLLECTION_NAME,
+            points=[PointStruct(id=point_id, vector=vector, payload=payload)],
+        )
+        logger.info("Inserted new fact [%s] for user: [%s]", point_id, user_id)
+        return point_id
+
+
+# Private module var to hold a single shared instance
+_vector_store_service_instance: VectorStoreService | None = None
+
+
+def get_vector_store_service() -> VectorStoreService:
+    """Helper factory for instantiating the service"""
+    global _vector_store_service_instance
+    if _vector_store_service_instance is None:
+        _vector_store_service_instance = VectorStoreService()
+
+    return _vector_store_service_instance
