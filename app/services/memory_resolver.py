@@ -61,7 +61,22 @@ class MemoryResolverService:
             }
 
         # LLM resolution
-        user_prompt = ""
+        candidate_text = "\n".join(
+            [
+                f'- ID: {c["id"]} | Fact: "{c["fact"]}" | Subject, Predicate, Object Triple: ({c["subject"]} -> {c["predicate"]} -> {c["object"]})'
+                for c in candidates
+            ]
+        )
+
+        user_prompt = (
+            f"NEW FACT TO PROCESS:\n"
+            f'- Fact: "{extracted_fact.fact}"\n'
+            f"- Triple: ({extracted_fact.subject} -> {extracted_fact.predicate} -> {extracted_fact.object})\n"
+            f"- Category: {extracted_fact.category}\n\n"
+            f"EXISTING CANDIDATE MEMORIES:\n"
+            f"{candidate_text}"
+        )
+
         response = self.openai_client.beta.chat.completions.parse(
             model=self.settings.REASONING_MODEL,
             messages=[
