@@ -89,19 +89,24 @@ class VectorStoreService:
             with_vectors=False,
         )
 
-        return [
-            {
-                "id": str(r.id),
-                "score": r.score,
-                "fact": r.payload.get("fact"),
-                "subject": r.payload.get("subject"),
-                "predicate": r.payload.get("predicate"),
-                "object": r.payload.get("object"),  # Returned in dict
-                "category": r.payload.get("category"),
-                "created_at": r.payload.get("created_at"),
-            }
-            for r in response.points
-        ]
+        similar_memories: list[dict[str, Any]] = []
+
+        for r in response.points:
+            payload = r.payload or {}
+            similar_memories.append(
+                {
+                    "id": str(r.id),
+                    "score": r.score,
+                    "fact": payload.get("fact"),
+                    "subject": payload.get("subject"),
+                    "predicate": payload.get("predicate"),
+                    "object": payload.get("object"),
+                    "category": payload.get("category"),
+                    "created_at": payload.get("created_at"),
+                }
+            )
+
+        return similar_memories
 
     def insert_fact(
         self, user_id: str, fact: ExtractedFact, session_id: str | None = None
