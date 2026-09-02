@@ -132,6 +132,16 @@ class VectorStoreService:
         logger.info("Inserted new fact [%s] for user: [%s]", point_id, user_id)
         return point_id
 
+    def update_memory_status(self, point_id: str, status: str) -> None:
+        """Update the status of a memory unit"""
+        now_iso = datetime.now(timezone.utc).isoformat()
+        payload = {"status": status, "updated_at": now_iso}
+
+        self.qdrant_client.set_payload(
+            collection_name=COLLECTION_NAME, payload=payload, points=[point_id]
+        )
+        logger.info("Updated status of memory point [%s] to %s", point_id, status)
+
 
 # Private module var to hold a single shared instance
 _vector_store_service_instance: VectorStoreService | None = None

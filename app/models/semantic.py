@@ -1,6 +1,8 @@
 # semantic.py
 # Semantic extraction model
 
+from enum import Enum
+
 from pydantic import BaseModel, Field
 
 
@@ -35,7 +37,37 @@ class ExtractedFact(BaseModel):
 
 
 class MemoryExtractionResult(BaseModel):
+    """List of semantic memories extracted: ExtractedFact"""
+
     facts: list[ExtractedFact] = Field(
         default_factory=list,
         description="List of extracted atomic facts. Empty if turn contains no durable facts.",
+    )
+
+
+class MemoryAction(str, Enum):
+    """Memory actions for resolution"""
+
+    ADD = "ADD"
+    UPDATE = "UPDATE"
+    MERGE = "MERGE"
+    NOOP = "NOOP"
+
+
+class ResolutionDecision(BaseModel):
+    """Semantic memory resolution model"""
+
+    action: MemoryAction = Field(
+        description="The action to perform: ADD, UPDATE, MERGE, or NOOP."
+    )
+    target_memory_id: str | None = Field(
+        default=None,
+        description="The ID of the existing memory to UPDATE or MERGE (if applicable). Null for for ADD & NOOP",
+    )
+    resolved_fact: str | None = Field(
+        default=None,
+        description="The updated or merged fact text if action is UPDATE or MERGE. Null for ADD or NOOP.",
+    )
+    reasoning: str = Field(
+        description="Brief explanation for why this resolution decision was chosen."
     )

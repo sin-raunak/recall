@@ -12,12 +12,16 @@ class Settings(BaseSettings):
     # LLM provider
     OPENAI_API_KEY: str
     EXTRACTION_MODEL: str = "gpt-4o-mini"
+    REASONING_MODEL: str = "gpt-4o-mini"
 
     # Vector store
     QDRANT_PORT: int = 6333
     QDRANT_HOST: str = "localhost"
     EMBEDDING_MODEL: str = "text-embedding-3-small"
     VECTOR_SIZE: int = 1536
+
+    # Semantic threshold
+    SIMILARITY_THRESHOLD: float = 0.75
 
     # Prompts filepath
     PROMPTS_DIR: Path = APP_DIR / "prompts"
