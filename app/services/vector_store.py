@@ -22,7 +22,7 @@ from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
 from app.models.semantic import ExtractedFact
 
-COLLECTION_NAME = "semantic_memories_v00"
+COLLECTION_NAME = "tmp_semantic_memories_v00"
 logger = get_logger(__name__)
 
 
